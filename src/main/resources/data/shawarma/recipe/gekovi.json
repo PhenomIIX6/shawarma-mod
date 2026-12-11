@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:cooked_chicken",
+    "minecraft:carrot",
+    "minecraft:honey_bottle",
+    "minecraft:beetroot"
+  ],
+  "result": {
+    "id": "shawarma:gekovi"
+  }
+}

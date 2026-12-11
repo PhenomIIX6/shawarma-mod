@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:cooked_chicken",
+    "minecraft:rotten_flesh",
+    "minecraft:poisonous_potato",
+    "minecraft:kelp"
+  ],
+  "result": {
+    "id": "shawarma:vokzal"
+  }
+}

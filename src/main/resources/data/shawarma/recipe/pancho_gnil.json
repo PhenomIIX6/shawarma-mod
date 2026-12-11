@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:rotten_flesh",
+    "minecraft:beef",
+    "minecraft:poisonous_potato"
+  ],
+  "result": {
+    "id": "shawarma:pancho_gnil"
+  }
+}

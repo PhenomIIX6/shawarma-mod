@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:cooked_porkchop",
+    "minecraft:baked_potato",
+    "minecraft:carrot",
+    "minecraft:charcoal"
+  ],
+  "result": {
+    "id": "shawarma:pancho_grill"
+  }
+}

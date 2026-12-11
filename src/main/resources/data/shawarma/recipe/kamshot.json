@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:cooked_beef",
+    "minecraft:carrot",
+    "minecraft:mushroom_stew",
+    "minecraft:honey_bottle"
+  ],
+  "result": {
+    "id": "shawarma:kamshot"
+  }
+}

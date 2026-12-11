@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:carrot",
+    "minecraft:baked_potato",
+    "minecraft:beetroot",
+    "minecraft:brown_mushroom"
+  ],
+  "result": {
+    "id": "shawarma:vegan"
+  }
+}
