@@ -11,8 +11,7 @@ public enum HardcoreEvent {
 	TELEPORT_NETHER("teleport_nether", 8),
 	HEALTH_ONE("health_one", 10),
 	PILLAGERS("pillagers", 8),
-	NETHER_INVASION("nether_invasion", 8),
-	TELEPORT_FAR("teleport_far", 8);
+	NETHER_INVASION("nether_invasion", 8);
 
 	private final String id;
 	private final int weight;

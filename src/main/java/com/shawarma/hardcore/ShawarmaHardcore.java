@@ -93,7 +93,6 @@ public final class ShawarmaHardcore {
 			case HEALTH_ONE -> entity.setHealth(1.0F);
 			case PILLAGERS -> spawnPillagers(level, entity, random);
 			case NETHER_INVASION -> netherInvasion(level, entity, random);
-			case TELEPORT_FAR -> teleportFar(level, entity, random);
 		}
 	}
 
@@ -152,26 +151,6 @@ public final class ShawarmaHardcore {
 		level.getServer().getCommands().performPrefixedCommand(
 			source,
 			"execute in minecraft:the_nether run tp @s " + x + " " + y + " " + z
-		);
-	}
-
-	private static void teleportFar(ServerLevel level, LivingEntity entity, RandomSource random) {
-		if (!(entity instanceof ServerPlayer player)) {
-			return;
-		}
-
-		int distance = random.nextInt(5_000, 20_001);
-		double angle = random.nextDouble() * Math.PI * 2.0;
-		int x = (int) (player.getX() + Math.cos(angle) * distance);
-		int z = (int) (player.getZ() + Math.sin(angle) * distance);
-		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1;
-
-		CommandSourceStack source = player.createCommandSourceStack()
-			.withPermission(PermissionSet.ALL_PERMISSIONS)
-			.withSuppressedOutput();
-		level.getServer().getCommands().performPrefixedCommand(
-			source,
-			"tp @s " + x + " " + y + " " + z
 		);
 	}
 
