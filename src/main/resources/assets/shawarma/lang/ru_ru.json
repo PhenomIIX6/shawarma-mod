@@ -30,5 +30,12 @@
   "death.shawarma.message": "Чтобы возродиться, переведите 300 рублей на карту:",
   "death.shawarma.card": "2204 XXXX XXXX XXXX",
   "death.shawarma.footer": "Шаурма не несёт ответственности за вашу жизнь.",
-  "hardcore.shawarma.obsidian_lava_trap": "ХАРДКОР: ты заперт в обсидиановом столбе, сверху льётся лава"
+  "hardcore.shawarma.obsidian_lava_trap": "ХАРДКОР: ты заперт в обсидиановом столбе, сверху льётся лава",
+  "hardcore.shawarma.cobweb_spiders": "ХАРДКОР: паутина и 40 ядовитых пауков",
+  "hardcore.shawarma.zombie_giants": "ХАРДКОР: 10 зомби-гигантов",
+  "hardcore.shawarma.tnt_cobweb": "ХАРДКОР: паутина и динамит",
+  "hardcore.shawarma.credit_scam": "ХАРДКОР: на тебя оформили кредит",
+  "hardcore.shawarma.credit_scam.message": "ВНИМАНИЕ: на вас оформлен кредит. Первый взнос — всё ваше имущество. Инвентарь изъят.",
+  "hardcore.shawarma.angry_wolves": "ХАРДКОР: 228 бешеных красноглазых волков",
+  "hardcore.shawarma.bees": "ХАРДКОР: 69 пчёл хотят тебя ужалить"
 }

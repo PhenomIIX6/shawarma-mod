@@ -30,5 +30,12 @@
   "death.shawarma.message": "To respawn, send 300 rubles to the card:",
   "death.shawarma.card": "2204 XXXX XXXX XXXX",
   "death.shawarma.footer": "Shawarma is not responsible for your life.",
-  "hardcore.shawarma.obsidian_lava_trap": "HARDCORE: trapped in an obsidian pillar with lava pouring down"
+  "hardcore.shawarma.obsidian_lava_trap": "HARDCORE: trapped in an obsidian pillar with lava pouring down",
+  "hardcore.shawarma.cobweb_spiders": "HARDCORE: cobwebs and 40 poisonous spiders",
+  "hardcore.shawarma.zombie_giants": "HARDCORE: 10 zombie giants",
+  "hardcore.shawarma.tnt_cobweb": "HARDCORE: cobwebs and TNT",
+  "hardcore.shawarma.credit_scam": "HARDCORE: a loan was issued in your name",
+  "hardcore.shawarma.credit_scam.message": "WARNING: a loan was issued in your name. Your entire inventory was taken as the first payment.",
+  "hardcore.shawarma.angry_wolves": "HARDCORE: 228 enraged red-eyed wolves",
+  "hardcore.shawarma.bees": "HARDCORE: 69 bees want to sting you"
 }

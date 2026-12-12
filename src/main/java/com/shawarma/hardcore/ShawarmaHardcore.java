@@ -1,6 +1,8 @@
 package com.shawarma.hardcore;
 
 import com.shawarma.ShawarmaMod;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -18,15 +20,25 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public final class ShawarmaHardcore {
 	public static final ResourceKey<MobEffect> HARDCORE_MARK_KEY =
@@ -34,14 +46,32 @@ public final class ShawarmaHardcore {
 	public static final Holder<MobEffect> HARDCORE_MARK =
 		Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, HARDCORE_MARK_KEY, new HardcoreMarkEffect());
 
+	private static final Deque<Runnable> DELAYED_TASKS = new ArrayDeque<>();
+	private static final int DELAYED_TASKS_PER_TICK = 8;
+
 	private ShawarmaHardcore() {
 	}
 
 	/**
 	 * Forces class initialization so the hidden marker effect is registered
-	 * during mod startup.
+	 * during mod startup, and starts the small delayed-spawn queue.
 	 */
 	public static void init() {
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (int i = 0; i < DELAYED_TASKS_PER_TICK; i++) {
+				Runnable task = DELAYED_TASKS.poll();
+				if (task == null) {
+					break;
+				}
+				try {
+					task.run();
+				} catch (Exception exception) {
+					ShawarmaMod.LOGGER.error("Delayed shawarma spawn failed", exception);
+				}
+			}
+		});
+
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> DELAYED_TASKS.clear());
 	}
 
 	public static void trigger(LivingEntity entity) {
@@ -94,6 +124,12 @@ public final class ShawarmaHardcore {
 			case PILLAGERS -> spawnPillagers(level, entity, random);
 			case NETHER_INVASION -> netherInvasion(level, entity, random);
 			case OBSIDIAN_LAVA_TRAP -> obsidianLavaTrap(level, entity);
+			case COBWEB_SPIDERS -> cobwebSpiders(level, entity, random);
+			case ZOMBIE_GIANTS -> zombieGiants(level, entity, random);
+			case TNT_COBWEB -> tntCobweb(level, entity, random);
+			case CREDIT_SCAM -> creditScam(level, entity);
+			case ANGRY_WOLVES -> angryWolves(level, entity, random);
+			case BEES -> bees(level, entity, random);
 		}
 	}
 
@@ -218,6 +254,143 @@ public final class ShawarmaHardcore {
 			}
 		}
 		level.setBlockAndUpdate(feet.above(2), Blocks.LAVA.defaultBlockState());
+	}
+
+	private static void cobwebSpiders(ServerLevel level, LivingEntity entity, RandomSource random) {
+		placeCobwebs(level, entity);
+
+		for (int i = 0; i < 40; i++) {
+			DELAYED_TASKS.add(() -> spawnCaveSpider(level, entity, random));
+		}
+	}
+
+	private static void spawnCaveSpider(ServerLevel level, LivingEntity entity, RandomSource random) {
+		double angle = random.nextDouble() * Math.PI * 2.0;
+		double distance = 2.0 + random.nextDouble() * 4.0;
+		int x = (int) (entity.getX() + Math.cos(angle) * distance);
+		int z = (int) (entity.getZ() + Math.sin(angle) * distance);
+		int y = entity.getBlockY() + random.nextInt(-1, 2);
+
+		EntityTypes.CAVE_SPIDER.spawn(level, new BlockPos(x, y, z), EntitySpawnReason.EVENT);
+	}
+
+	private static void placeCobwebs(ServerLevel level, LivingEntity entity) {
+		BlockPos feet = entity.blockPosition();
+
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				level.setBlockAndUpdate(feet.offset(dx, 0, dz), Blocks.COBWEB.defaultBlockState());
+				level.setBlockAndUpdate(feet.offset(dx, 1, dz), Blocks.COBWEB.defaultBlockState());
+			}
+		}
+	}
+
+	private static void tntCobweb(ServerLevel level, LivingEntity entity, RandomSource random) {
+		placeCobwebs(level, entity);
+
+		for (int i = 0; i < 8; i++) {
+			double angle = Math.PI * 2.0 * i / 8.0;
+			double x = entity.getX() + Math.cos(angle) * 2.5;
+			double z = entity.getZ() + Math.sin(angle) * 2.5;
+			PrimedTnt tnt = EntityTypes.TNT.spawn(
+				level,
+				BlockPos.containing(x, entity.getY() + 1.0, z),
+				EntitySpawnReason.TRIGGERED
+			);
+			if (tnt != null) {
+				tnt.setFuse(50);
+			}
+		}
+	}
+
+	private static void zombieGiants(ServerLevel level, LivingEntity entity, RandomSource random) {
+		for (int i = 0; i < 10; i++) {
+			double angle = random.nextDouble() * Math.PI * 2.0;
+			double distance = 8.0 + random.nextDouble() * 8.0;
+			int x = (int) (entity.getX() + Math.cos(angle) * distance);
+			int z = (int) (entity.getZ() + Math.sin(angle) * distance);
+			int y = entity.getBlockY() + 10;
+
+			Zombie zombie = EntityTypes.ZOMBIE.spawn(
+				level,
+				new BlockPos(x, y, z),
+				EntitySpawnReason.EVENT
+			);
+			if (zombie != null) {
+				AttributeInstance scale = zombie.getAttribute(Attributes.SCALE);
+				if (scale != null) {
+					scale.setBaseValue(5.0);
+				}
+				zombie.setTarget(entity);
+			}
+		}
+	}
+
+	private static void creditScam(ServerLevel level, LivingEntity entity) {
+		if (entity instanceof ServerPlayer player) {
+			player.getInventory().clearContent();
+			player.sendSystemMessage(
+				Component.translatable("hardcore.shawarma.credit_scam.message").withStyle(ChatFormatting.RED)
+			);
+		}
+	}
+
+	private static void angryWolves(ServerLevel level, LivingEntity entity, RandomSource random) {
+		for (int i = 0; i < 228; i++) {
+			DELAYED_TASKS.add(() -> spawnAngryWolf(level, entity, random));
+		}
+	}
+
+	private static void spawnAngryWolf(ServerLevel level, LivingEntity entity, RandomSource random) {
+		BlockPos pos = findSpawnPos(level, entity, random, 6.0, 20.0, 0);
+		Wolf wolf = EntityTypes.WOLF.spawn(level, pos, EntitySpawnReason.EVENT);
+		if (wolf != null) {
+			wolf.setTarget(entity);
+			wolf.setPersistentAngerTarget(EntityReference.of(entity));
+			wolf.startPersistentAngerTimer();
+			wolf.setAggressive(true);
+		}
+	}
+
+	private static void bees(ServerLevel level, LivingEntity entity, RandomSource random) {
+		for (int i = 0; i < 69; i++) {
+			DELAYED_TASKS.add(() -> spawnAngryBee(level, entity, random));
+		}
+	}
+
+	private static void spawnAngryBee(ServerLevel level, LivingEntity entity, RandomSource random) {
+		BlockPos pos = findSpawnPos(level, entity, random, 4.0, 12.0, 2);
+		Bee bee = EntityTypes.BEE.spawn(level, pos, EntitySpawnReason.EVENT);
+		if (bee != null) {
+			bee.setTarget(entity);
+			bee.setPersistentAngerTarget(EntityReference.of(entity));
+			bee.startPersistentAngerTimer();
+			bee.setAggressive(true);
+		}
+	}
+
+	private static BlockPos findSpawnPos(
+		ServerLevel level,
+		LivingEntity entity,
+		RandomSource random,
+		double minDistance,
+		double maxDistance,
+		int yOffset
+	) {
+		for (int attempt = 0; attempt < 10; attempt++) {
+			double angle = random.nextDouble() * Math.PI * 2.0;
+			double distance = minDistance + random.nextDouble() * (maxDistance - minDistance);
+			int x = (int) (entity.getX() + Math.cos(angle) * distance);
+			int z = (int) (entity.getZ() + Math.sin(angle) * distance);
+			int y = entity.getBlockY() + yOffset;
+			BlockPos pos = new BlockPos(x, y, z);
+
+			if (level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir()) {
+				return pos;
+			}
+		}
+
+		return entity.blockPosition().above();
 	}
 
 	private static void netherInvasion(ServerLevel level, LivingEntity entity, RandomSource random) {

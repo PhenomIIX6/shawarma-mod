@@ -12,7 +12,13 @@ public enum HardcoreEvent {
 	HEALTH_ONE("health_one", 10),
 	PILLAGERS("pillagers", 8),
 	NETHER_INVASION("nether_invasion", 8),
-	OBSIDIAN_LAVA_TRAP("obsidian_lava_trap", 8);
+	OBSIDIAN_LAVA_TRAP("obsidian_lava_trap", 8),
+	COBWEB_SPIDERS("cobweb_spiders", 8),
+	ZOMBIE_GIANTS("zombie_giants", 6),
+	TNT_COBWEB("tnt_cobweb", 8),
+	CREDIT_SCAM("credit_scam", 6),
+	ANGRY_WOLVES("angry_wolves", 4),
+	BEES("bees", 8);
 
 	private final String id;
 	private final int weight;
