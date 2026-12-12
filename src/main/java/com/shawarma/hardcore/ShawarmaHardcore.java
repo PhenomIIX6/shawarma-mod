@@ -93,6 +93,7 @@ public final class ShawarmaHardcore {
 			case HEALTH_ONE -> entity.setHealth(1.0F);
 			case PILLAGERS -> spawnPillagers(level, entity, random);
 			case NETHER_INVASION -> netherInvasion(level, entity, random);
+			case OBSIDIAN_LAVA_TRAP -> obsidianLavaTrap(level, entity);
 		}
 	}
 
@@ -168,6 +169,55 @@ public final class ShawarmaHardcore {
 				EntitySpawnReason.EVENT
 			);
 		}
+	}
+
+	private static void obsidianLavaTrap(ServerLevel level, LivingEntity entity) {
+		BlockPos feet = entity.blockPosition();
+
+		// Center the victim inside the 1x1 shaft and clear the space for them.
+		if (entity instanceof ServerPlayer player) {
+			player.teleportTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+		} else {
+			entity.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+		}
+		level.setBlockAndUpdate(feet, Blocks.AIR.defaultBlockState());
+		level.setBlockAndUpdate(feet.above(), Blocks.AIR.defaultBlockState());
+
+		// Floor.
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				level.setBlockAndUpdate(
+					feet.offset(dx, -1, dz),
+					Blocks.OBSIDIAN.defaultBlockState()
+				);
+			}
+		}
+
+		// Hollow obsidian column: 1x1 interior, walls one block thick.
+		for (int dy = 0; dy <= 2; dy++) {
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					if (dx == 0 && dz == 0) {
+						continue;
+					}
+					level.setBlockAndUpdate(
+						feet.offset(dx, dy, dz),
+						Blocks.OBSIDIAN.defaultBlockState()
+					);
+				}
+			}
+		}
+
+		// Roof, then a lava source right above the player's head.
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				level.setBlockAndUpdate(
+					feet.offset(dx, 3, dz),
+					Blocks.OBSIDIAN.defaultBlockState()
+				);
+			}
+		}
+		level.setBlockAndUpdate(feet.above(2), Blocks.LAVA.defaultBlockState());
 	}
 
 	private static void netherInvasion(ServerLevel level, LivingEntity entity, RandomSource random) {

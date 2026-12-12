@@ -29,5 +29,6 @@
   "death.shawarma.title": "ВЫ УМЕРЛИ!",
   "death.shawarma.message": "Чтобы возродиться, переведите 300 рублей на карту:",
   "death.shawarma.card": "2204 XXXX XXXX XXXX",
-  "death.shawarma.footer": "Шаурма не несёт ответственности за вашу жизнь."
+  "death.shawarma.footer": "Шаурма не несёт ответственности за вашу жизнь.",
+  "hardcore.shawarma.obsidian_lava_trap": "ХАРДКОР: ты заперт в обсидиановом столбе, сверху льётся лава"
 }

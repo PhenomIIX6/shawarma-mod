@@ -29,5 +29,6 @@
   "death.shawarma.title": "YOU DIED!",
   "death.shawarma.message": "To respawn, send 300 rubles to the card:",
   "death.shawarma.card": "2204 XXXX XXXX XXXX",
-  "death.shawarma.footer": "Shawarma is not responsible for your life."
+  "death.shawarma.footer": "Shawarma is not responsible for your life.",
+  "hardcore.shawarma.obsidian_lava_trap": "HARDCORE: trapped in an obsidian pillar with lava pouring down"
 }
