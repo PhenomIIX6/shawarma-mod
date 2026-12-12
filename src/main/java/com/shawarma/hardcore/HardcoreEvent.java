@@ -18,7 +18,12 @@ public enum HardcoreEvent {
 	TNT_COBWEB("tnt_cobweb", 8),
 	CREDIT_SCAM("credit_scam", 6),
 	ANGRY_WOLVES("angry_wolves", 4),
-	BEES("bees", 8);
+	BEES("bees", 8),
+	CREEPERS("creepers", 8),
+	END_TELEPORT("end_teleport", 6),
+	BEDROCK_SNAKE("bedrock_snake", 4),
+	PRISON_VITALYA("prison_vitalya", 6),
+	SKY_PARKOUR("sky_parkour", 6);
 
 	private final String id;
 	private final int weight;

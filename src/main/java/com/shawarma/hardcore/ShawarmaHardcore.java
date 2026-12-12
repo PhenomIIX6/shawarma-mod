@@ -1,8 +1,10 @@
 package com.shawarma.hardcore;
 
 import com.shawarma.ShawarmaMod;
+import com.shawarma.network.SnakeStartPayload;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -12,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
@@ -28,8 +31,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -38,7 +43,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public final class ShawarmaHardcore {
 	public static final ResourceKey<MobEffect> HARDCORE_MARK_KEY =
@@ -48,6 +57,8 @@ public final class ShawarmaHardcore {
 
 	private static final Deque<Runnable> DELAYED_TASKS = new ArrayDeque<>();
 	private static final int DELAYED_TASKS_PER_TICK = 8;
+	private static final int SNAKE_TIMEOUT_TICKS = 20 * 60;
+	private static final Map<UUID, SnakeSession> SNAKE_SESSIONS = new HashMap<>();
 
 	private ShawarmaHardcore() {
 	}
@@ -69,9 +80,14 @@ public final class ShawarmaHardcore {
 					ShawarmaMod.LOGGER.error("Delayed shawarma spawn failed", exception);
 				}
 			}
+
+			tickSnakeSessions(server);
 		});
 
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> DELAYED_TASKS.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			DELAYED_TASKS.clear();
+			SNAKE_SESSIONS.clear();
+		});
 	}
 
 	public static void trigger(LivingEntity entity) {
@@ -130,6 +146,11 @@ public final class ShawarmaHardcore {
 			case CREDIT_SCAM -> creditScam(level, entity);
 			case ANGRY_WOLVES -> angryWolves(level, entity, random);
 			case BEES -> bees(level, entity, random);
+			case CREEPERS -> creepers(level, entity, random);
+			case END_TELEPORT -> endTeleport(level, entity);
+			case BEDROCK_SNAKE -> startSnake(level, entity);
+			case PRISON_VITALYA -> prisonVitalya(level, entity);
+			case SKY_PARKOUR -> skyParkour(level, entity);
 		}
 	}
 
@@ -393,6 +414,215 @@ public final class ShawarmaHardcore {
 		return entity.blockPosition().above();
 	}
 
+	private static void creepers(ServerLevel level, LivingEntity entity, RandomSource random) {
+		for (int i = 0; i < 67; i++) {
+			DELAYED_TASKS.add(() -> spawnCreeper(level, entity, random));
+		}
+	}
+
+	private static void spawnCreeper(ServerLevel level, LivingEntity entity, RandomSource random) {
+		BlockPos pos = findSpawnPos(level, entity, random, 6.0, 20.0, 0);
+		Creeper creeper = EntityTypes.CREEPER.spawn(level, pos, EntitySpawnReason.EVENT);
+		if (creeper != null) {
+			creeper.setTarget(entity);
+		}
+	}
+
+	private static void endTeleport(ServerLevel level, LivingEntity entity) {
+		if (!(entity instanceof ServerPlayer player)) {
+			return;
+		}
+
+		ServerLevel end = level.getServer().getLevel(Level.END);
+		if (end == null) {
+			return;
+		}
+
+		CommandSourceStack source = player.createCommandSourceStack()
+			.withPermission(PermissionSet.ALL_PERMISSIONS)
+			.withSuppressedOutput();
+		level.getServer().getCommands().performPrefixedCommand(
+			source,
+			"execute in minecraft:the_end run tp @s 10 70 0"
+		);
+	}
+
+	private static void startSnake(ServerLevel level, LivingEntity entity) {
+		if (!(entity instanceof ServerPlayer player)) {
+			return;
+		}
+
+		SnakeSession previous = SNAKE_SESSIONS.remove(player.getUUID());
+		if (previous != null) {
+			clearSnakeCage(previous.level, previous.center);
+		}
+
+		BlockPos center = player.blockPosition();
+		buildSnakeCage(level, center);
+		player.teleportTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+		SNAKE_SESSIONS.put(
+			player.getUUID(),
+			new SnakeSession(level, center, level.getServer().getTickCount() + SNAKE_TIMEOUT_TICKS)
+		);
+		ServerPlayNetworking.send(player, new SnakeStartPayload(SNAKE_TIMEOUT_TICKS));
+	}
+
+	private static void buildSnakeCage(ServerLevel level, BlockPos center) {
+		for (int x = -2; x <= 2; x++) {
+			for (int z = -2; z <= 2; z++) {
+				for (int y = -1; y <= 3; y++) {
+					boolean interior = Math.abs(x) <= 1 && Math.abs(z) <= 1 && y >= 0 && y <= 2;
+					level.setBlockAndUpdate(
+						center.offset(x, y, z),
+						interior ? Blocks.AIR.defaultBlockState() : Blocks.BEDROCK.defaultBlockState()
+					);
+				}
+			}
+		}
+	}
+
+	private static void clearSnakeCage(ServerLevel level, BlockPos center) {
+		for (int x = -2; x <= 2; x++) {
+			for (int z = -2; z <= 2; z++) {
+				for (int y = -1; y <= 3; y++) {
+					boolean interior = Math.abs(x) <= 1 && Math.abs(z) <= 1 && y >= 0 && y <= 2;
+					if (!interior) {
+						level.setBlockAndUpdate(center.offset(x, y, z), Blocks.AIR.defaultBlockState());
+					}
+				}
+			}
+		}
+	}
+
+	public static void handleSnakeResult(ServerPlayer player, boolean win) {
+		SnakeSession session = SNAKE_SESSIONS.remove(player.getUUID());
+		if (session == null) {
+			return;
+		}
+
+		clearSnakeCage(session.level, session.center);
+
+		if (win) {
+			player.sendSystemMessage(
+				Component.translatable("hardcore.shawarma.bedrock_snake.win").withStyle(ChatFormatting.GREEN)
+			);
+		} else {
+			player.sendSystemMessage(
+				Component.translatable("hardcore.shawarma.bedrock_snake.lose").withStyle(ChatFormatting.RED)
+			);
+			player.kill(session.level);
+		}
+	}
+
+	private static void tickSnakeSessions(MinecraftServer server) {
+		if (SNAKE_SESSIONS.isEmpty()) {
+			return;
+		}
+
+		long now = server.getTickCount();
+		for (Map.Entry<UUID, SnakeSession> entry : new ArrayList<>(SNAKE_SESSIONS.entrySet())) {
+			SnakeSession session = entry.getValue();
+			if (now < session.deadline) {
+				continue;
+			}
+
+			SNAKE_SESSIONS.remove(entry.getKey());
+			clearSnakeCage(session.level, session.center);
+
+			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+			if (player != null) {
+				player.sendSystemMessage(
+					Component.translatable("hardcore.shawarma.bedrock_snake.timeout").withStyle(ChatFormatting.DARK_RED)
+				);
+				player.kill(session.level);
+			}
+		}
+	}
+
+	private static void prisonVitalya(ServerLevel level, LivingEntity entity) {
+		if (!(entity instanceof ServerPlayer player)) {
+			return;
+		}
+
+		BlockPos center = player.blockPosition();
+		buildPrison(level, center);
+		player.teleportTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+
+		IronGolem golem = EntityTypes.IRON_GOLEM.spawn(
+			level,
+			BlockPos.containing(center.getX() + 2.0, center.getY(), center.getZ() + 0.5),
+			EntitySpawnReason.EVENT
+		);
+		if (golem != null) {
+			golem.setCustomName(Component.literal("Виталя"));
+			golem.setCustomNameVisible(true);
+			golem.setTarget(player);
+			golem.setPersistentAngerTarget(EntityReference.of(player));
+			golem.startPersistentAngerTimer();
+			golem.setAggressive(true);
+		}
+	}
+
+	private static void buildPrison(ServerLevel level, BlockPos center) {
+		for (int x = -3; x <= 3; x++) {
+			for (int z = -3; z <= 3; z++) {
+				level.setBlockAndUpdate(center.offset(x, -1, z), Blocks.STONE_BRICKS.defaultBlockState());
+				level.setBlockAndUpdate(center.offset(x, 3, z), Blocks.STONE_BRICKS.defaultBlockState());
+
+				for (int y = 0; y <= 2; y++) {
+					BlockPos pos = center.offset(x, y, z);
+					if (Math.abs(x) <= 2 && Math.abs(z) <= 2) {
+						level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+					} else {
+						level.setBlockAndUpdate(pos, Blocks.IRON_BARS.defaultBlockState());
+					}
+				}
+			}
+		}
+	}
+
+	private static void skyParkour(ServerLevel level, LivingEntity entity) {
+		if (!(entity instanceof ServerPlayer player)) {
+			return;
+		}
+
+		BlockPos origin = player.blockPosition();
+		int y = Mth.clamp(origin.getY() + 30, level.getMinY() + 10, level.getMaxY() - 4);
+		int x = origin.getX();
+		int z = origin.getZ();
+		BlockState platform = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				placeSkyPlatform(level, new BlockPos(x + dx, y, z + dz), platform);
+			}
+		}
+
+		int[] offsets = {3, 5, 8, 10, 13, 15, 18};
+		for (int offset : offsets) {
+			placeSkyPlatform(level, new BlockPos(x + offset, y, z), platform);
+		}
+
+		for (int dx = 20; dx <= 22; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				placeSkyPlatform(level, new BlockPos(x + dx, y, z + dz), platform);
+			}
+		}
+
+		EntityTypes.OAK_BOAT.spawn(
+			level,
+			BlockPos.containing(x + 21.0, y + 1.0, z + 0.5),
+			EntitySpawnReason.COMMAND
+		);
+		player.teleportTo(x + 0.5, y + 1.0, z + 0.5);
+	}
+
+	private static void placeSkyPlatform(ServerLevel level, BlockPos pos, BlockState platform) {
+		level.setBlockAndUpdate(pos, platform);
+		level.setBlockAndUpdate(pos.above(1), Blocks.AIR.defaultBlockState());
+		level.setBlockAndUpdate(pos.above(2), Blocks.AIR.defaultBlockState());
+	}
+
 	private static void netherInvasion(ServerLevel level, LivingEntity entity, RandomSource random) {
 		int radius = 32;
 		int centerX = entity.getBlockX();
@@ -441,5 +671,8 @@ public final class ShawarmaHardcore {
 
 			type.spawn(level, new BlockPos(x, y, z), EntitySpawnReason.EVENT);
 		}
+	}
+
+	private record SnakeSession(ServerLevel level, BlockPos center, long deadline) {
 	}
 }

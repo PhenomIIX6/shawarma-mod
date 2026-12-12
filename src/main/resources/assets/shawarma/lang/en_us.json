@@ -37,5 +37,17 @@
   "hardcore.shawarma.credit_scam": "HARDCORE: a loan was issued in your name",
   "hardcore.shawarma.credit_scam.message": "WARNING: a loan was issued in your name. Your entire inventory was taken as the first payment.",
   "hardcore.shawarma.angry_wolves": "HARDCORE: 228 enraged red-eyed wolves",
-  "hardcore.shawarma.bees": "HARDCORE: 69 bees want to sting you"
+  "hardcore.shawarma.bees": "HARDCORE: 69 bees want to sting you",
+  "hardcore.shawarma.creepers": "HARDCORE: 67 creepers",
+  "hardcore.shawarma.end_teleport": "HARDCORE: teleported to the End dragon",
+  "hardcore.shawarma.bedrock_snake": "HARDCORE: bedrock and snake",
+  "hardcore.shawarma.bedrock_snake.win": "You escaped the bedrock!",
+  "hardcore.shawarma.bedrock_snake.lose": "You failed the snake game.",
+  "hardcore.shawarma.bedrock_snake.timeout": "Time is up. You failed the snake game.",
+  "hardcore.shawarma.prison_vitalya": "HARDCORE: prison and Vitalya",
+  "hardcore.shawarma.sky_parkour": "HARDCORE: sky parkour",
+  "screen.shawarma.snake.title": "SNAKE: escape the bedrock",
+  "screen.shawarma.snake.score": "Score: %s / %s",
+  "screen.shawarma.snake.time": "Time left: %s sec.",
+  "screen.shawarma.snake.hint": "Arrows / WASD — move. Esc — give up."
 }

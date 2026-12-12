@@ -3,6 +3,7 @@ package com.shawarma;
 import com.shawarma.command.ShawarmaCommand;
 import com.shawarma.hardcore.ShawarmaHardcore;
 import com.shawarma.item.ShawarmaItems;
+import com.shawarma.network.ShawarmaNetworking;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -16,6 +17,7 @@ public class ShawarmaMod implements ModInitializer {
 	public void onInitialize() {
 		ShawarmaConfig.load();
 		ShawarmaHardcore.init();
+		ShawarmaNetworking.registerCommon();
 		ShawarmaItems.registerCreativeTab();
 		ShawarmaCommand.register();
 

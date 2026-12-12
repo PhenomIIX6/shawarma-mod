@@ -37,5 +37,17 @@
   "hardcore.shawarma.credit_scam": "ХАРДКОР: на тебя оформили кредит",
   "hardcore.shawarma.credit_scam.message": "ВНИМАНИЕ: на вас оформлен кредит. Первый взнос — всё ваше имущество. Инвентарь изъят.",
   "hardcore.shawarma.angry_wolves": "ХАРДКОР: 228 бешеных красноглазых волков",
-  "hardcore.shawarma.bees": "ХАРДКОР: 69 пчёл хотят тебя ужалить"
+  "hardcore.shawarma.bees": "ХАРДКОР: 69 пчёл хотят тебя ужалить",
+  "hardcore.shawarma.creepers": "ХАРДКОР: 67 криперов",
+  "hardcore.shawarma.end_teleport": "ХАРДКОР: телепорт в Энд к дракону",
+  "hardcore.shawarma.bedrock_snake": "ХАРДКОР: бедрок и змейка",
+  "hardcore.shawarma.bedrock_snake.win": "Ты выбрался из бедрока!",
+  "hardcore.shawarma.bedrock_snake.lose": "Ты не прошёл змейку.",
+  "hardcore.shawarma.bedrock_snake.timeout": "Время вышло. Ты не прошёл змейку.",
+  "hardcore.shawarma.prison_vitalya": "ХАРДКОР: тюрьма и Виталя",
+  "hardcore.shawarma.sky_parkour": "ХАРДКОР: паркур в небе",
+  "screen.shawarma.snake.title": "ЗМЕЙКА: выберись из бедрока",
+  "screen.shawarma.snake.score": "Очки: %s / %s",
+  "screen.shawarma.snake.time": "Осталось: %s сек.",
+  "screen.shawarma.snake.hint": "Стрелки / WASD — движение. Esc — сдаться."
 }

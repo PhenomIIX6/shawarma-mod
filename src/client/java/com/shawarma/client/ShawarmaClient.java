@@ -1,7 +1,10 @@
 package com.shawarma.client;
 
+import com.shawarma.client.screen.SnakeScreen;
 import com.shawarma.hardcore.ShawarmaHardcore;
+import com.shawarma.network.SnakeStartPayload;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,6 +20,12 @@ public class ShawarmaClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		ClientPlayNetworking.registerGlobalReceiver(SnakeStartPayload.TYPE, (payload, context) -> {
+			context.client().execute(() -> {
+				context.client().setScreenAndShow(new SnakeScreen(payload.timeoutTicks()));
+			});
+		});
+
 		ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
 			if (!(screen instanceof DeathScreen) || !DECORATED_DEATH_SCREENS.add(screen)) {
 				return;
